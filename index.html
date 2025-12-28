@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ragusa Events</title>
+
+  <style>
+    :root{
+      --bg0:#070a14;
+      --bg1:#0b1230;
+      --card: rgba(255,255,255,.07);
+      --card2: rgba(255,255,255,.10);
+      --stroke: rgba(255,255,255,.12);
+      --text:#f2f5ff;
+      --muted:#b8c4ef;
+
+      --acc1:#ff7a18;   /* arancio caldo */
+      --acc2:#7a5cff;   /* viola */
+      --acc3:#00d4ff;   /* azzurro */
+      --ok:#2ee59d;
+      --bad:#ff6b6b;
+      --warn:#ffd166;
+
+      --shadow: 0 18px 50px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 10% 0%, rgba(255,122,24,.18), transparent 50%),
+        radial-gradient(900px 500px at 90% 10%, rgba(122,92,255,.20), transparent 55%),
+        radial-gradient(900px 500px at 55% 90%, rgba(0,212,255,.14), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      min-height:100vh;
+    }
+
+    a{ color:#bfe9ff; text-decoration:none; }
+    .wrap{ max-width:1180px; margin:0 auto; padding: 16px; }
+
+    header{
+      position:sticky; top:0; z-index:1000;
+      backdrop-filter: blur(12px);
+      background: rgba(7,10,20,.68);
+      border-bottom:1px solid rgba(255,255,255,.10);
+    }
+
+    .topbar{
+      display:flex; gap:14px; flex-wrap:wrap;
+      align-items:center; justify-content:space-between;
+      padding: 10px 0;
+    }
+
+    .brand{
+      display:flex; align-items:center; gap:12px; min-width: 260px;
+    }
+    .brandLogo{
+      width:44px; height:44px; border-radius: 12px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      display:flex; align-items:center; justify-content:center;
+      overflow:hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,.25);
+    }
+    .brandLogo img{ width:100%; height:100%; object-fit:contain; padding:6px; }
+    .brandTitle{ font-weight: 900; letter-spacing:.2px; }
+    .brandSub{ color:var(--muted); font-size: 12px; margin-top: 2px; }
+
+    .tabs{ display:flex; gap:10px; flex-wrap:wrap; }
+    .tab{
+      padding:10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      cursor:pointer;
+      user-select:none;
+      font-weight: 700;
+    }
+    .tab.active{
+      border-color: rgba(255,122,24,.55);
+      background: linear-gradient(90deg, rgba(255,122,24,.18), rgba(122,92,255,.14));
+      box-shadow: 0 0 0 2px rgba(255,122,24,.10) inset;
+    }
+
+    .right{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+    }
+
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .dot{
+      width:10px; height:10px; border-radius: 50%;
+      background: linear-gradient(180deg, var(--acc3), var(--acc2));
+      box-shadow: 0 0 16px rgba(0,212,255,.35);
+    }
+
+    .btn{
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      cursor:pointer;
+      font-weight: 800;
+      transition: transform .08s ease, filter .15s ease;
+    }
+    .btn:hover{ filter: brightness(1.07); }
+    .btn:active{ transform: translateY(1px); }
+    .btn.primary{
+      border-color: rgba(255,122,24,.55);
+      background: linear-gradient(90deg, rgba(255,122,24,.26), rgba(122,92,255,.18));
+    }
+    .btn.ok{
+      border-color: rgba(46,229,157,.55);
+      background: rgba(46,229,157,.12);
+    }
+    .btn.bad{
+      border-color: rgba(255,107,107,.55);
+      background: rgba(255,107,107,.12);
+    }
+    .btn:disabled{ opacity:.45; cursor:not-allowed; }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(12,1fr);
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .card{
+      grid-column: span 12;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card h3{
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      letter-spacing: .2px;
+    }
+    .muted{ color: var(--muted); font-size: 13px; }
+
+    .cardGlow{
+      position: relative;
+      overflow:hidden;
+    }
+    .cardGlow:before{
+      content:"";
+      position:absolute; inset:-2px;
+      background: radial-gradient(700px 160px at 20% 0%, rgba(255,122,24,.24), transparent 55%),
+                  radial-gradient(650px 160px at 80% 0%, rgba(122,92,255,.22), transparent 55%);
+      pointer-events:none;
+      opacity:.85;
+    }
+    .cardGlow > *{ position: relative; }
+
+    label{ display:block; margin:10px 0 6px; font-size: 12px; color: var(--muted); }
+
+    input, select, textarea{
+      width:100%;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.22);
+      color: var(--text);
+      outline:none;
+    }
+    textarea{ min-height: 92px; resize: vertical; }
+
+    .row{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+    .hide{ display:none !important; }
+
+    .events{
+      display:grid;
+      grid-template-columns: repeat(12,1fr);
+      gap: 14px;
+    }
+
+    .eventCard{
+      grid-column: span 12;
+      display:flex;
+      gap: 12px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 18px;
+      overflow:hidden;
+      box-shadow: 0 12px 30px rgba(0,0,0,.25);
+    }
+    @media (min-width: 900px){ .eventCard{ grid-column: span 6; } }
+
+    .eventImg{
+      width: 132px; min-width:132px; height: 132px;
+      background: rgba(0,0,0,.18);
+      display:flex; align-items:center; justify-content:center;
+      border-right: 1px solid rgba(255,255,255,.08);
+    }
+    .eventImg img{ width:100%; height:100%; object-fit:cover; display:block; }
+    .eventBody{ padding: 12px 12px 14px; flex:1; }
+    .eventTitle{ margin: 0 0 6px; font-size: 16px; font-weight: 950; letter-spacing:.2px; }
+    .chips{ display:flex; gap:8px; flex-wrap:wrap; margin: 8px 0 10px; }
+    .chip{
+      display:inline-flex; align-items:center; gap:6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .status{ font-weight: 950; }
+    .status.published{ color: var(--ok); }
+    .status.draft{ color: var(--warn); }
+    .status.rejected{ color: var(--bad); }
+
+    .debugBox{
+      margin-top:10px;
+      border-radius: 16px;
+      border: 1px dashed rgba(255,255,255,.18);
+      background: rgba(0,0,0,.18);
+      padding: 10px;
+    }
+    .debugTitle{ font-weight: 900; margin-bottom: 6px; }
+
+    /* IMPORTANT: toast sempre sopra la modale */
+    .toast{
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      max-width: 720px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(10,14,28,.95);
+      box-shadow: 0 18px 50px rgba(0,0,0,.5);
+      z-index: 99999;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* Modal */
+    .modalBackdrop{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.55);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 18px;
+      z-index: 99998;
+    }
+
+    .modal{
+      width: 100%;
+      max-width: 540px;
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.08);
+      box-shadow: 0 22px 60px rgba(0,0,0,.55);
+      overflow:hidden;
+    }
+    .modalHeader{
+      padding: 14px 14px 12px;
+      background: linear-gradient(90deg, rgba(255,122,24,.22), rgba(122,92,255,.18));
+      border-bottom: 1px solid rgba(255,255,255,.12);
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .modalHeader .title{ font-weight: 950; letter-spacing:.2px; }
+    .modalBody{ padding: 14px; }
+
+    code.k{ background: rgba(255,255,255,.08); padding:2px 7px; border-radius: 10px; border:1px solid rgba(255,255,255,.10); }
+
+    .split{ display:grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 900px){ .card.span4{ grid-column: span 4; } .card.span8{ grid-column: span 8; } .split{ grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brandLogo" title="Ragusa Events">
+          <!-- Metti logo.png nella stessa cartella di index.html -->
+          <img src="logo.png" alt="Ragusa Events logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=&quot;dot&quot;></div>';">
+        </div>
+        <div>
+          <div class="brandTitle">Ragusa Events</div>
+          <div class="brandSub">La guida agli eventi a Ragusa — semplice, veloce, bella</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active" id="tabPublic">Home</div>
+        <div class="tab" id="tabBusiness">Area Aziende</div>
+      </div>
+
+      <div class="right">
+        <span class="pill" id="authPill"><span class="dot"></span> Non autenticato</span>
+        <button class="btn primary" id="btnLoginModal">Login</button>
+        <button class="btn hide" id="btnLogout">Logout</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- HOME -->
+  <section id="sectionPublic">
+    <div class="grid">
+      <div class="card span8 cardGlow">
+        <h3>Scopri cosa fare oggi</h3>
+
+        <div class="row">
+          <div style="flex:2; min-width: 220px;">
+            <label>Cerca</label>
+            <input id="qSearch" placeholder="Es. cinema, live music, torneo..." />
+          </div>
+
+          <div style="flex:1; min-width: 180px;">
+            <label>Categoria</label>
+            <select id="qCategory"><option value="">Tutte</option></select>
+          </div>
+
+          <div style="flex:1; min-width: 170px;">
+            <label>Quando</label>
+            <select id="qWhen">
+              <option value="upcoming">Prossimi</option>
+              <option value="today">Oggi</option>
+              <option value="weekend">Weekend</option>
+              <option value="30days">30 giorni</option>
+            </select>
+          </div>
+
+          <div style="align-self:end;">
+            <button class="btn primary" id="btnLoadPublic">Aggiorna</button>
+          </div>
+        </div>
+
+        <div class="debugBox">
+          <div class="debugTitle">Debug</div>
+          <div class="muted" id="debugLine">Avvio…</div>
+          <div class="muted" id="debugLine2">—</div>
+        </div>
+
+        <div class="muted" style="margin-top:10px;">
+          Fonte: <code class="k">public.public_events</code>
+        </div>
+      </div>
+
+      <div class="card span4">
+        <h3>Per le attività</h3>
+        <div class="muted">
+          Pubblica eventi in 60 secondi e raggiungi tutta Ragusa.
+          <div style="height:10px;"></div>
+          Vai su <b>Area Aziende</b> → crea evento → <b>Pubblica</b> (solo se abbonata).
+        </div>
+      </div>
+
+      <div class="card" style="grid-column: span 12;">
+        <h3>Eventi pubblicati</h3>
+        <div class="events" id="publicEvents"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AREA AZIENDE -->
+  <section id="sectionBusiness" class="hide">
+    <div class="grid">
+      <div class="card span4">
+        <h3>Account</h3>
+        <div class="muted" id="bizAuthInfo">Accedi per gestire la tua attività.</div>
+
+        <div style="height:10px;"></div>
+        <button class="btn primary" id="btnRefreshBiz" disabled>Aggiorna</button>
+
+        <div style="height:12px;"></div>
+        <div class="muted">
+          Se non vedi la business, verifica <code class="k">business_members</code>.
+        </div>
+      </div>
+
+      <div class="card span8 cardGlow">
+        <h3>La mia attività</h3>
+
+        <div class="row">
+          <div style="flex:2; min-width: 240px;">
+            <label>Seleziona attività</label>
+            <select id="bizSelect" disabled><option value="">—</option></select>
+          </div>
+
+          <div style="flex:1; min-width: 240px;">
+            <label>Abbonamento</label>
+            <div class="pill" id="subPill">—</div>
+          </div>
+
+          <div style="align-self:end;">
+            <button class="btn ok" id="btnNewEvent" disabled>+ Crea evento</button>
+          </div>
+        </div>
+
+        <div class="muted" style="margin-top:10px;">
+          Pubblicazione consentita solo con abbonamento <b>active</b>.
+        </div>
+      </div>
+
+      <div class="card" style="grid-column: span 12;">
+        <h3>I miei eventi</h3>
+        <div class="events" id="bizEvents"></div>
+      </div>
+
+      <div class="card hide" id="eventEditor" style="grid-column: span 12;">
+        <h3 id="editorTitle">Nuovo evento</h3>
+
+        <div class="split">
+          <div>
+            <label>Titolo</label>
+            <input id="evTitle" placeholder="Es. Cinema Night, Serata Live, Torneo…" />
+
+            <label>Descrizione</label>
+            <textarea id="evDesc" placeholder="Dettagli, ospiti, promo, info…"></textarea>
+
+            <label>Luogo</label>
+            <input id="evLocation" placeholder="Es. Centro Ragusa / Indirizzo" />
+
+            <label>Link prenotazione (opzionale)</label>
+            <input id="evBooking" placeholder="https://… oppure link WhatsApp" />
+          </div>
+
+          <div>
+            <label>Inizio (data/ora)</label>
+            <input id="evStart" type="datetime-local" />
+
+            <label>Fine (opzionale)</label>
+            <input id="evEnd" type="datetime-local" />
+
+            <label>Locandina (JPG/PNG)</label>
+            <input id="evImage" type="file" accept="image/*" />
+
+            <div class="muted" style="margin-top:8px;">
+              Upload su <code class="k">event-images</code>
+            </div>
+
+            <div class="row" style="margin-top:12px;">
+              <button class="btn primary" id="btnSaveEvent">Salva</button>
+              <button class="btn" id="btnCloseEditor">Chiudi</button>
+              <button class="btn ok" id="btnPublishEvent">Pubblica</button>
+              <button class="btn bad" id="btnDeleteEvent">Elimina</button>
+            </div>
+
+            <div class="muted" id="editorHint" style="margin-top:10px;"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- LOGIN MODAL -->
+<div id="loginModal" class="modalBackdrop hide" aria-hidden="true">
+  <div class="modal">
+    <div class="modalHeader">
+      <div class="title">Login / Registrazione</div>
+      <button class="btn" id="btnCloseLogin">Chiudi</button>
+    </div>
+    <div class="modalBody">
+      <div class="muted">Se qualcosa non va, vedrai l’errore nel toast (sopra a tutto).</div>
+
+      <label>Email</label>
+      <input id="authEmail" placeholder="email@..." />
+
+      <label>Password</label>
+      <input id="authPass" type="password" placeholder="••••••••" />
+
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary" id="btnSignIn">Login</button>
+        <button class="btn" id="btnSignUp">Registrati</button>
+      </div>
+
+      <div class="muted" style="margin-top:10px;">
+        Se hai appena creato l’utente e non entra: potrebbe essere <b>Email non confermata</b> in Supabase Auth.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hide"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  // ===== CONFIG =====
+  const SUPABASE_URL = "https://bylqatujhudhxduacery.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_aSW7AGKhlsLCxkX5yH_fFQ_c-LfRlvh";
+
+  const $ = (id) => document.getElementById(id);
+  const debug = (a,b="") => { $("debugLine").textContent = a || "—"; $("debugLine2").textContent = b || "—"; };
+  const toast = (msg) => {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.remove("hide");
+    setTimeout(()=>t.classList.add("hide"), 4200);
+  };
+  const escapeHtml = (s="") => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+  const fmtDate = (iso) => {
+    const d=new Date(iso);
+    return d.toLocaleString("it-IT",{weekday:"short",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+  };
+
+  // Error catcher (utile quando apri da file)
+  window.onerror = (msg, src, line, col) => debug("ERRORE JS ❌ " + msg, (src||"") + " " + (line||"") + ":" + (col||""));
+  window.onunhandledrejection = (ev) => debug("PROMISE ERROR ❌ " + (ev?.reason?.message || ev?.reason || ev), "—");
+
+  if (!window.supabase?.createClient){
+    debug("supabase-js NON caricato ❌", "Controlla connessione o CDN");
+    return;
+  }
+
+  const { createClient } = window.supabase;
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let currentUser = null;
+  let currentBusinessId = null;
+  let editingEvent = null;
+  let currentTab = "public";
+
+  // ===== Tabs =====
+  function setTab(name){
+    currentTab = name;
+    $("tabPublic").classList.toggle("active", name==="public");
+    $("tabBusiness").classList.toggle("active", name==="business");
+    $("sectionPublic").classList.toggle("hide", name!=="public");
+    $("sectionBusiness").classList.toggle("hide", name!=="business");
+
+    // quando entro in Area Aziende e sono loggato: refresh automatico
+    if (name === "business" && currentUser) refreshBizArea();
+  }
+  $("tabPublic").onclick = () => setTab("public");
+  $("tabBusiness").onclick = () => setTab("business");
+
+  // ===== Modal =====
+  $("btnLoginModal").onclick = () => $("loginModal").classList.remove("hide");
+  $("btnCloseLogin").onclick = () => $("loginModal").classList.add("hide");
+  $("btnCloseEditor").onclick = () => $("eventEditor").classList.add("hide");
+
+  // ===== Auth UI =====
+  function setAuthPill(user){
+    if (!user){
+      $("authPill").innerHTML = '<span class="dot"></span> Non autenticato';
+      return;
+    }
+    $("authPill").innerHTML = '<span class="dot"></span> ' + escapeHtml(user.email);
+  }
+
+  async function refreshAuth(){
+    const { data: { user }, error } = await supabase.auth.getUser();
+    if (error) toast("Auth error: " + error.message);
+    currentUser = user || null;
+
+    setAuthPill(currentUser);
+    $("btnLoginModal").classList.toggle("hide", !!currentUser);
+    $("btnLogout").classList.toggle("hide", !currentUser);
+
+    $("bizAuthInfo").textContent = currentUser
+      ? `Loggato come ${currentUser.email}`
+      : "Accedi per gestire la tua attività.";
+
+    $("btnRefreshBiz").disabled = !currentUser;
+  }
+
+  $("btnLogout").onclick = async () => {
+    await supabase.auth.signOut();
+    toast("Logout effettuato");
+    currentBusinessId = null;
+    editingEvent = null;
+    $("eventEditor").classList.add("hide");
+    await refreshAll();
+  };
+
+  // ✅ Login robusto + refresh Biz immediato
+  $("btnSignIn").onclick = async () => {
+    try{
+      const email = $("authEmail").value.trim();
+      const password = $("authPass").value;
+      if (!email || !password) return toast("Inserisci email e password");
+
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) return toast("Login fallito: " + error.message);
+
+      // doppio check sessione
+      const { data: u, error: uErr } = await supabase.auth.getUser();
+      if (uErr) return toast("Login ok ma getUser errore: " + uErr.message);
+      if (!u?.user) return toast("Login non completato: sessione assente.");
+
+      toast("Login OK ✅");
+      $("loginModal").classList.add("hide");
+
+      await refreshAuth();
+      if (currentTab === "business") await refreshBizArea();
+    } catch(e){
+      toast("Errore: " + (e?.message || e));
+    }
+  };
+
+  $("btnSignUp").onclick = async () => {
+    try{
+      const email = $("authEmail").value.trim();
+      const password = $("authPass").value;
+      if (!email || !password) return toast("Inserisci email e password");
+
+      const { data, error } = await supabase.auth.signUp({ email, password });
+      if (error) return toast("Registrazione fallita: " + error.message);
+
+      if (!data?.session) toast("Registrazione OK ✅ Ora conferma l’email e poi fai login.");
+      else {
+        toast("Registrazione OK ✅ Sei già loggato.");
+        $("loginModal").classList.add("hide");
+        await refreshAuth();
+        if (currentTab === "business") await refreshBizArea();
+      }
+    } catch(e){
+      toast("Errore: " + (e?.message || e));
+    }
+  };
+
+  // ===== Home filters =====
+  function whenRange(when){
+    const now = new Date();
+    const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0,0,0,0);
+    const addDays = (d, n) => new Date(d.getTime() + n*24*60*60*1000);
+
+    if (when === "today") { const a=startOfDay(now); const b=addDays(a,1); return { gte:a.toISOString(), lt:b.toISOString() }; }
+    if (when === "weekend") {
+      const day = now.getDay();
+      const toSat = (6 - day + 7) % 7;
+      const sat = startOfDay(addDays(now, toSat));
+      const mon = startOfDay(addDays(sat, 2));
+      return { gte:sat.toISOString(), lt:mon.toISOString() };
+    }
+    if (when === "30days") {
+      const a=now;
+      const b=new Date(now.getTime() + 30*24*60*60*1000);
+      return { gte:a.toISOString(), lt:b.toISOString() };
+    }
+    return { gte: now.toISOString() };
+  }
+  const safeToken = (q) => q.replaceAll(",", " ").replaceAll("%"," ").trim();
+
+  async function loadCategories(){
+    const { data, error } = await supabase.from("businesses").select("category").eq("is_active", true);
+    if (error) return debug("Errore categorie: " + error.message, "Fix: permessi SELECT su businesses");
+
+    const set = new Set((data||[]).map(x => (x.category||"").trim()).filter(Boolean));
+    const sel = $("qCategory");
+    const cur = sel.value;
+    sel.innerHTML = `<option value="">Tutte</option>` + [...set].sort().map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+    sel.value = cur;
+  }
+
+  async function loadPublic(){
+    $("publicEvents").innerHTML = `<div class="muted">Caricamento…</div>`;
+
+    const q = $("qSearch").value.trim();
+    const cat = $("qCategory").value;
+    const when = $("qWhen").value;
+    const r = whenRange(when);
+
+    let query = supabase.from("public_events")
+      .select("*")
+      .order("starts_at", { ascending: true })
+      .gte("starts_at", r.gte);
+
+    if (r.lt) query = query.lt("starts_at", r.lt);
+    if (cat) query = query.eq("business_category", cat);
+
+    if (q) {
+      const token = safeToken(q);
+      if (token) query = query.or(`title.ilike.%${token}%,description.ilike.%${token}%,business_name.ilike.%${token}%`);
+    }
+
+    const { data, error } = await query.limit(200);
+    if (error){
+      $("publicEvents").innerHTML = `<div class="muted">Errore: ${escapeHtml(error.message)}</div>`;
+      return debug("Errore public_events: " + error.message, "Fix: permessi SELECT su public_events");
+    }
+
+    debug(`OK ✅ eventi: ${data?.length||0}`, `${when}${cat ? " • "+cat : ""}${q ? " • q="+q : ""}`);
+    renderPublicEvents(data||[]);
+  }
+
+  function renderPublicEvents(list){
+    if (!list.length){
+      $("publicEvents").innerHTML = `<div class="muted">Nessun evento trovato.</div>`;
+      return;
+    }
+
+    $("publicEvents").innerHTML = list.map(ev => `
+      <div class="eventCard">
+        <div class="eventImg">
+          ${ev.image_url ? `<img src="${escapeHtml(ev.image_url)}" alt="cover">` : `<div class="muted">No image</div>`}
+        </div>
+        <div class="eventBody">
+          <div class="eventTitle">${escapeHtml(ev.title||"")}</div>
+          <div class="chips">
+            <span class="chip">📅 ${escapeHtml(fmtDate(ev.starts_at))}</span>
+            <span class="chip">🏷️ ${escapeHtml(ev.business_name||"")}</span>
+            ${ev.location_text ? `<span class="chip">📍 ${escapeHtml(ev.location_text)}</span>` : ``}
+          </div>
+          <div class="muted">${escapeHtml(ev.description||"")}</div>
+          ${ev.booking_url ? `<div style="margin-top:10px;"><a class="btn primary" href="${escapeHtml(ev.booking_url)}" target="_blank" rel="noopener">Prenota / Info</a></div>` : ``}
+        </div>
+      </div>
+    `).join("");
+  }
+
+  // ===== Business area =====
+  $("btnRefreshBiz").onclick = () => refreshBizArea();
+  $("bizSelect").onchange = async (e) => { currentBusinessId = e.target.value || null; await refreshBizArea(); };
+  $("btnNewEvent").onclick = () => openEditor(null);
+
+  async function loadMyBusinesses(){
+    $("bizSelect").innerHTML = `<option value="">—</option>`;
+    $("bizSelect").disabled = true;
+
+    if (!currentUser) return;
+
+    const { data: memberships, error: memErr } = await supabase
+      .from("business_members")
+      .select("business_id, role")
+      .eq("user_id", currentUser.id);
+
+    if (memErr) { toast("Errore membership: " + memErr.message); return; }
+
+    const ids = (memberships||[]).map(m => m.business_id);
+    if (!ids.length) {
+      $("bizAuthInfo").textContent = "Sei loggato, ma non sei collegato a nessuna attività (business_members).";
+      return;
+    }
+
+    const { data: biz, error: bizErr } = await supabase
+      .from("businesses")
+      .select("id,name,category")
+      .in("id", ids);
+
+    if (bizErr) { toast("Errore businesses: " + bizErr.message); return; }
+
+    const sel = $("bizSelect");
+    sel.innerHTML = `<option value="">—</option>` + (biz||[])
+      .sort((a,b)=> (a.name||"").localeCompare(b.name||""))
+      .map(b => `<option value="${b.id}">${escapeHtml(b.name)} (${escapeHtml(b.category)})</option>`)
+      .join("");
+
+    sel.disabled = false;
+
+    if (!currentBusinessId) {
+      currentBusinessId = biz[0].id;
+      sel.value = currentBusinessId;
+    } else {
+      sel.value = currentBusinessId;
+    }
+
+    $("btnNewEvent").disabled = !(currentUser && currentBusinessId);
+  }
+
+  async function loadSubscription(){
+    if (!currentUser || !currentBusinessId) { $("subPill").textContent = "—"; return; }
+
+    const { data, error } = await supabase
+      .from("subscriptions")
+      .select("status,plan,current_period_end")
+      .eq("business_id", currentBusinessId)
+      .maybeSingle();
+
+    if (error) { $("subPill").textContent = "—"; return; }
+    if (!data) { $("subPill").textContent = "Nessun abbonamento"; return; }
+
+    $("subPill").textContent = `${data.status} • ${data.plan}`;
+  }
+
+  async function loadBizEvents(){
+    $("bizEvents").innerHTML = `<div class="muted">Caricamento…</div>`;
+    if (!currentUser || !currentBusinessId){ $("bizEvents").innerHTML = `<div class="muted">Seleziona un’attività.</div>`; return; }
+
+    const { data, error } = await supabase
+      .from("events")
+      .select("*")
+      .eq("business_id", currentBusinessId)
+      .order("starts_at", { ascending: true });
+
+    if (error) { $("bizEvents").innerHTML = `<div class="muted">Errore: ${escapeHtml(error.message)}</div>`; return; }
+    renderBizEvents(data||[]);
+  }
+
+  function renderBizEvents(list){
+    if (!list.length){ $("bizEvents").innerHTML = `<div class="muted">Nessun evento.</div>`; return; }
+
+    $("bizEvents").innerHTML = list.map(ev => {
+      const cls = ev.status === "published" ? "published" : (ev.status === "rejected" ? "rejected" : "draft");
+      return `
+        <div class="eventCard">
+          <div class="eventImg">
+            ${ev.image_url ? `<img src="${escapeHtml(ev.image_url)}" alt="cover">` : `<div class="muted">No image</div>`}
+          </div>
+          <div class="eventBody">
+            <div class="eventTitle">${escapeHtml(ev.title||"")}</div>
+            <div class="chips">
+              <span class="chip">📅 ${escapeHtml(fmtDate(ev.starts_at))}</span>
+              <span class="chip">📌 <span class="status ${cls}">${escapeHtml(ev.status)}</span></span>
+              ${ev.location_text ? `<span class="chip">📍 ${escapeHtml(ev.location_text)}</span>` : ``}
+            </div>
+            <div class="muted">${escapeHtml(ev.description||"")}</div>
+            ${ev.rejection_reason ? `<div class="muted" style="margin-top:8px;">Motivo: ${escapeHtml(ev.rejection_reason)}</div>` : ``}
+            <div style="height:10px;"></div>
+            <div class="row">
+              <button class="btn" data-edit="${ev.id}">Modifica</button>
+              <button class="btn ok" data-pub="${ev.id}">Pubblica</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    $("bizEvents").querySelectorAll("[data-edit]").forEach(btn => {
+      btn.onclick = async () => {
+        const id = btn.getAttribute("data-edit");
+        const { data, error } = await supabase.from("events").select("*").eq("id", id).single();
+        if (error) return toast("Errore carica evento: " + error.message);
+        openEditor(data);
+      };
+    });
+
+    $("bizEvents").querySelectorAll("[data-pub]").forEach(btn => {
+      btn.onclick = async () => {
+        const id = btn.getAttribute("data-pub");
+        const { error } = await supabase.from("events").update({ status:"published", rejection_reason:null }).eq("id", id);
+        if (error) return toast("Pubblicazione bloccata (abbonamento non active): " + error.message);
+        toast("Pubblicato ✅");
+        await loadBizEvents();
+        await loadPublic();
+      };
+    });
+  }
+
+  function toLocalInput(iso){
+    const d = new Date(iso);
+    const pad = (n)=> String(n).padStart(2,"0");
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+  function fromLocalInput(val){
+    if (!val) return null;
+    const d = new Date(val);
+    return d.toISOString();
+  }
+
+  function openEditor(ev){
+    editingEvent = ev;
+    $("eventEditor").classList.remove("hide");
+    $("editorTitle").textContent = ev ? "Modifica evento" : "Nuovo evento";
+    $("evTitle").value = ev?.title || "";
+    $("evDesc").value = ev?.description || "";
+    $("evLocation").value = ev?.location_text || "";
+    $("evBooking").value = ev?.booking_url || "";
+    $("evStart").value = ev?.starts_at ? toLocalInput(ev.starts_at) : "";
+    $("evEnd").value = ev?.ends_at ? toLocalInput(ev.ends_at) : "";
+    $("evImage").value = "";
+    $("editorHint").textContent = ev ? `ID: ${ev.id} • Status: ${ev.status}` : "Crea l’evento in draft e poi pubblica (se abbonato).";
+    $("btnDeleteEvent").disabled = !ev;
+    $("btnPublishEvent").disabled = !ev;
+  }
+
+  async function uploadCoverIfSelected(eventId){
+    const file = $("evImage").files?.[0];
+    if (!file) return null;
+
+    const path = `business/${currentBusinessId}/events/${eventId}/cover.jpg`;
+    const { error: upErr } = await supabase.storage.from("event-images").upload(path, file, {
+      upsert: true,
+      contentType: file.type
+    });
+    if (upErr) throw upErr;
+
+    const { data } = supabase.storage.from("event-images").getPublicUrl(path);
+    return data?.publicUrl || null;
+  }
+
+  $("btnSaveEvent").onclick = async () => {
+    try{
+      if (!currentUser) return toast("Fai login prima.");
+      if (!currentBusinessId) return toast("Seleziona un’attività.");
+
+      const payload = {
+        business_id: currentBusinessId,
+        title: $("evTitle").value.trim(),
+        description: $("evDesc").value.trim() || null,
+        location_text: $("evLocation").value.trim() || null,
+        booking_url: $("evBooking").value.trim() || null,
+        starts_at: fromLocalInput($("evStart").value),
+        ends_at: fromLocalInput($("evEnd").value) || null,
+      };
+
+      if (!payload.title) return toast("Titolo obbligatorio.");
+      if (!payload.starts_at) return toast("Data/ora inizio obbligatoria.");
+
+      let saved;
+      if (!editingEvent){
+        const { data, error } = await supabase.from("events").insert({ ...payload, status:"draft" }).select("*").single();
+        if (error) return toast("Errore insert: " + error.message);
+        saved = data;
+      } else {
+        const { data, error } = await supabase.from("events").update(payload).eq("id", editingEvent.id).select("*").single();
+        if (error) return toast("Errore update: " + error.message);
+        saved = data;
+      }
+
+      const imgUrl = await uploadCoverIfSelected(saved.id);
+      if (imgUrl){
+        const { data: upd, error: updErr } = await supabase.from("events").update({ image_url: imgUrl }).eq("id", saved.id).select("*").single();
+        if (updErr) return toast("Salvato, ma errore immagine: " + updErr.message);
+        saved = upd;
+      }
+
+      editingEvent = saved;
+      $("btnDeleteEvent").disabled = false;
+      $("btnPublishEvent").disabled = false;
+      $("editorHint").textContent = `Salvato ✅ ID: ${saved.id} • Status: ${saved.status}`;
+      toast("Evento salvato ✅");
+      await loadBizEvents();
+    } catch(e){
+      toast("Errore: " + (e?.message || e));
+    }
+  };
+
+  $("btnPublishEvent").onclick = async () => {
+    if (!editingEvent) return;
+    const { error } = await supabase.from("events").update({ status:"published", rejection_reason:null }).eq("id", editingEvent.id);
+    if (error) return toast("Pubblicazione bloccata (abbonamento non active): " + error.message);
+    toast("Pubblicato ✅");
+    $("eventEditor").classList.add("hide");
+    await loadBizEvents();
+    await loadPublic();
+  };
+
+  $("btnDeleteEvent").onclick = async () => {
+    if (!editingEvent) return;
+    if (!confirm("Eliminare questo evento?")) return;
+    const { error } = await supabase.from("events").delete().eq("id", editingEvent.id);
+    if (error) return toast("Errore delete: " + error.message);
+    toast("Eliminato");
+    $("eventEditor").classList.add("hide");
+    await loadBizEvents();
+  };
+
+  async function refreshBizArea(){
+    if (!currentUser) return;
+    await loadMyBusinesses();
+    await loadSubscription();
+    await loadBizEvents();
+    $("btnNewEvent").disabled = !(currentUser && currentBusinessId);
+  }
+
+  // Home bind
+  $("btnLoadPublic").onclick = loadPublic;
+  $("qWhen").onchange = loadPublic;
+  $("qCategory").onchange = loadPublic;
+  $("qSearch").oninput = (() => { let t; return ()=>{ clearTimeout(t); t=setTimeout(loadPublic, 350); }; })();
+
+  async function refreshAll(){
+    await refreshAuth();
+    await loadCategories();
+    await loadPublic();
+    if (currentTab === "business" && currentUser) await refreshBizArea();
+  }
+
+  // Boot
+  refreshAll();
+  supabase.auth.onAuthStateChange(async () => {
+    await refreshAll();
+  });
+});
+</script>
+</body>
+</html>
